@@ -1,0 +1,9 @@
+CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
+Nombre: Stefano Casale
+Carnet: 19-10114
+
+Declaración de uso de asistentes de IA:
+Se utilizó un asistente de IA (Antigravity) para consultar conceptos de Prolog,
+estructurar el plan de trabajo modular, diseñar casos de prueba locales y verificar
+la redacción de las explicaciones técnicas. Toda solución y respuesta fue revisada
+y validada por el estudiante.

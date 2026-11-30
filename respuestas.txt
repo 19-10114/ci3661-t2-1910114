@@ -33,3 +33,23 @@ Problema 1(c):
   izquierda), Prolog intenta resolverla antes de verificar prela(A, Z). Esto provoca que incluso
   prelacion_total(ci3661, ma1111) deje de terminar y entre en bucle infinito recorriendo el ciclo
   hacia atrás desde ma1111 sin llegar nunca a comprobar que ci3661 no tiene sucesores.
+
+Problema 2(c):
+- aplazado(kyoko) responde true 2 veces al pedir más respuestas con ';' (luego false).
+  ¿Por qué? En la base de hechos hay dos materias donde kyoko tiene nota menor que 50:
+  nota(kyoko, ma1111, 35) y nota(kyoko, ci3725, 48). Por backtracking (Clase 8), Prolog
+  encuentra una demostración exitosa por cada hecho que satisface la regla.
+  ¿Es un error? No; en Prolog es el comportamiento esperado porque existen dos testigos
+  distintos en la base de datos que prueban que kyoko está aplazada.
+
+Problema 2(e):
+- companeros(madoka, homura) tiene éxito 2 veces porque cursan o cursaron dos materias en
+  común (ci2613 y ci3661), generando una rama exitosa en el árbol de búsqueda por cada
+  materia compartida.
+- Si E1 \== E2 va al principio en vez de al final y se consulta companeros(X, Y):
+  Con E1 \== E2 al final se obtienen exactamente 20 respuestas válidas (solo pares de
+  estudiantes distintos). Con E1 \== E2 al principio se obtienen 31 respuestas: incluye 11
+  pares inválidos donde X = Y (un estudiante consigo mismo, por ejemplo X = madoka, Y = madoka).
+  Esto ocurre porque \== (Clase 8) evalúa identidad sintáctica en el instante de la llamada:
+  al principio X e Y son dos variables libres distintas, por lo que X \== Y tiene éxito antes
+  de que cursa(X, M) y cursa(Y, M) las instancien al mismo átomo.

@@ -45,5 +45,23 @@ cadena(A, B, [A | Resto]) :-
     cadena(Z, B, Resto).
 
 % no_miembro(+X, +Lista)
+% Verdadero si el atomo X no pertenece a Lista.
+no_miembro(_, []).
+no_miembro(X, [Y | Ys]) :-
+    X \== Y,
+    no_miembro(X, Ys).
 
 % cadena_segura(+A, ?B, ?Camino)
+% Verdadero si Camino es una cadena de prelaciones desde A hasta B sin materias repetidas.
+cadena_segura(A, B, Camino) :-
+    cadena_segura_aux(A, B, [A], Camino).
+
+% cadena_segura_aux(+A, ?B, +Visitadas, ?Camino)
+% Predicado auxiliar que construye Camino desde A hasta B evitando materias en Visitadas.
+cadena_segura_aux(A, B, Visitadas, [A, B]) :-
+    prela(A, B),
+    no_miembro(B, Visitadas).
+cadena_segura_aux(A, B, Visitadas, [A | Resto]) :-
+    prela(A, Z),
+    no_miembro(Z, Visitadas),
+    cadena_segura_aux(Z, B, [Z | Visitadas], Resto).

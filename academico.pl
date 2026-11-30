@@ -47,10 +47,23 @@ requisitos(ci2525, [ma1111]).
 % ------------------------------------------------- Problema 2
 
 % profesor_de(?Profesor, ?Estudiante)
+% Verdadero si Profesor dicta alguna materia que Estudiante cursa o curso.
+profesor_de(Profesor, Estudiante) :-
+    dicta(Profesor, Materia),
+    cursa(Estudiante, Materia).
 
 % aprobado(?Estudiante, ?Materia)
+% Verdadero si Estudiante curso Materia y obtuvo nota mayor o igual a 50.
+aprobado(Estudiante, Materia) :-
+    cursa(Estudiante, Materia),
+    nota(Estudiante, Materia, Nota),
+    Nota >= 50.
 
 % aplazado(?Estudiante)
+% Verdadero si Estudiante obtuvo una nota menor que 50 en alguna materia.
+aplazado(Estudiante) :-
+    nota(Estudiante, _, Nota),
+    Nota < 50.
 
 % aprobo_todas(?Estudiante, +Materias)
 

@@ -7,3 +7,29 @@ Se utilizó un asistente de IA (Antigravity) para consultar conceptos de Prolog,
 estructurar el plan de trabajo modular, diseñar casos de prueba locales y verificar
 la redacción de las explicaciones técnicas. Toda solución y respuesta fue revisada
 y validada por el estudiante.
+
+Problema 1(c):
+- prelacion_total(ma1111, X) con ';':
+  Devuelve soluciones repetidas indefinidamente (ma1112, ci2525, ci2526, ci2611, ci2527,
+  ci3725, ci4721, ma1111, ma1112, ...) y no termina. En el árbol de búsqueda en profundidad
+  (DFS, cláusulas de arriba hacia abajo y objetivos de izquierda a derecha), tras agotar las
+  soluciones directas, la rama recursiva recorre el ciclo ma1111 -> ci2525 -> ... -> ci4721 -> ma1111
+  una y otra vez, generando una rama infinita.
+
+- prelacion_total(ci3661, ma1111):
+  Responde false y termina de inmediato. Como ci3661 no aparece como primer argumento de ningún
+  hecho prela/2, tanto la cláusula base como el primer objetivo prela(ci3661, Z) de la cláusula
+  recursiva fallan en profundidad 1, podando el árbol de búsqueda antes de entrar en el ciclo.
+
+- Invertir el orden de las dos cláusulas (como ancestro2 en Clase 8):
+  Sí cambia. Al intentar la cláusula recursiva antes que la base, ma1112 falla por no tener
+  sucesores y Prolog hace backtracking hacia ci2525, quedando atrapado indefinidamente en el ciclo
+  antes de poder usar el caso base. Por ello prelacion_total(ma1111, X) agota la pila
+  (Stack limit exceeded) sin devolver siquiera la primera solución. En cambio,
+  prelacion_total(ci3661, ma1111) sigue terminando en false porque prela(ci3661, Z) falla de inmediato.
+
+- Invertir el orden de los objetivos en la cláusula recursiva (como ancestro3 en Clase 8):
+  Sí cambia. Al quedar prelacion_total(Z, B) a la izquierda con Z sin instanciar (recursión a la
+  izquierda), Prolog intenta resolverla antes de verificar prela(A, Z). Esto provoca que incluso
+  prelacion_total(ci3661, ma1111) deje de terminar y entre en bucle infinito recorriendo el ciclo
+  hacia atrás desde ma1111 sin llegar nunca a comprobar que ci3661 no tiene sucesores.

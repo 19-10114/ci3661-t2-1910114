@@ -25,3 +25,19 @@ comprimir_aux([Y | Ys], Actual, Conteo, [Actual-Conteo | Resto]) :-
     comprimir_aux(Ys, Y, 1, Resto).
 
 % expandir(+Comprimida, ?Lista)
+% Verdadero si Lista es la expansion de los pares Elemento-Cantidad en Comprimida,
+% donde cada Cantidad es un entero positivo.
+expandir([], []).
+expandir([Elem-N | Resto], Lista) :-
+    N > 0,
+    repetir(Elem, N, Repetidos),
+    expandir(Resto, Cola),
+    append(Repetidos, Cola, Lista).
+
+% repetir(?Elem, +N, ?Lista)
+% Predicado auxiliar verdadero si Lista contiene N copias de Elem.
+repetir(_, 0, []).
+repetir(Elem, N, [Elem | Resto]) :-
+    N > 0,
+    M is N - 1,
+    repetir(Elem, M, Resto).

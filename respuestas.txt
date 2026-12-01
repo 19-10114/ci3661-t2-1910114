@@ -53,3 +53,64 @@ Problema 2(e):
   Esto ocurre porque \== (Clase 8) evalúa identidad sintáctica en el instante de la llamada:
   al principio X e Y son dos variables libres distintas, por lo que X \== Y tiene éxito antes
   de que cursa(X, M) y cursa(Y, M) las instancien al mismo átomo.
+
+Problema 3(c) — Tabla de modos (D = [1, 9, 1, 0, 1, 1, 4]):
+
+1) comprimir/2:
+- Modo (+,+):
+  Consulta: comprimir([1,9,1,0,1,1,4], [1-1,9-1,1-1,0-1,1-2,4-1]).
+  Respuesta: true.
+  Por qué: Todos los elementos de la lista están instanciados, por lo que == y \== comparan
+  números concretos e 'is' calcula los conteos, unificando exactamente con la lista esperada.
+
+- Modo (+,-):
+  Consulta: comprimir([1,9,1,0,1,1,4], C).
+  Respuesta: C = [1-1, 9-1, 1-1, 0-1, 1-2, 4-1].
+  Por qué: Al estar D instanciada, == y \== son mutuamente excluyentes en cada paso y 'is'
+  calcula cada conteo determinísticamente, produciendo una única solución.
+
+- Modo (-,+):
+  Consulta: comprimir(L, [1-1,9-1,1-1,0-1,1-2,4-1]).
+  Respuesta: false.
+  Por qué: Con L libre, Y y Actual son variables distintas; por ello Y == Actual siempre falla
+  y nunca incrementa Conteo (queda en 1), fallando al intentar unificar Conteo=1 con 1-2.
+
+- Modo (-,-):
+  Consulta: comprimir(L, C).
+  Respuesta: L = [], C = [] ; L = [_A], C = [_A-1] ; L = [_A,_B], C = [_A-1,_B-1] ; ... (no termina).
+  Por qué: Tras la cláusula base [], en la recursión Y \== Actual siempre tiene éxito entre
+  variables libres distintas y Conteo queda fijo en 1, generando infinitas listas de longitud creciente.
+
+2) expandir/2:
+- Modo (+,+):
+  Consulta: expandir([1-1,9-1,1-1,0-1,1-2,4-1], [1,9,1,0,1,1,4]).
+  Respuesta: true.
+  Por qué: Cada cantidad N está instanciada y es > 0, repetir/3 construye cada corrida y
+  append/3 arma la lista que unifica exactamente con D.
+
+- Modo (+,-):
+  Consulta: expandir([1-1,9-1,1-1,0-1,1-2,4-1], L).
+  Respuesta: L = [1, 9, 1, 0, 1, 1, 4].
+  Por qué: Con C instanciada, N > 0 e 'is' en repetir/3 se evalúan con enteros concretos y
+  append/3 concatena las corridas en L.
+
+- Modo (-,+):
+  Consulta: expandir(C, [1,9,1,0,1,1,4]).
+  Respuesta: ERROR: Arguments are not sufficiently instantiated (en N > 0).
+  Por qué: La cláusula base [] falla contra D no vacía; en la segunda cláusula C se descompone
+  con N sin instanciar y N > 0 falla con instantiation_error al no tener un número.
+
+- Modo (-,-):
+  Consulta: expandir(C, L).
+  Respuesta: C = [], L = [] ; ERROR: Arguments are not sufficiently instantiated (en N > 0).
+  Por qué: Primero tiene éxito el caso base ([], []), pero al pedir otra solución con ';' entra
+  en la segunda cláusula con N libre y N > 0 lanza instantiation_error.
+
+¿Se puede escribir un solo predicado que funcione bien en (+,-) y (-,+)? ¿Qué habría que cambiar?
+Sí es posible. En mi código actual, comprimir/2 falla en (-,+) porque usa == y \== (no reversibles
+sobre variables libres) e 'is' en una sola dirección, mientras que expandir/2 falla en (-,+) porque
+evalúa N > 0 antes de que N esté instanciado. Para lograr un solo predicado reversible en ambos
+modos habría que evitar comparaciones de identidad (==/\==) y aritmética (>/is) sobre variables no
+instanciadas: por ejemplo, representar cantidades de forma reversible (o generar/descomponer corridas
+mediante unificación y longitud sobre la lista de entrada cuando C está libre y L instanciada, o
+despachar según qué argumento está instanciado, sin depender de que N esté instanciado de antemano).
